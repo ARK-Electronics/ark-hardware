@@ -55,7 +55,6 @@ group = "ELECTRICAL"
 rows = [
   ["Power inputs", "3 × 5 V, 4 A max each, ideal-diode ORed"],
   ["Recommended supply", "5 V, 4 A min; Super mode needs 2–3 inputs"],
-  ["Carrier supply current", "TBD, without Jetson and flight controller"],
   ["Avionics 5 V rails", "1.5 A each; on by default, FC can disable"],
   ["PWM outputs", "3.3 V logic, 220 Ω series, signal only"],
 ]

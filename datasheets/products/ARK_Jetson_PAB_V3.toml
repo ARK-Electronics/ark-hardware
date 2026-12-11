@@ -1,0 +1,410 @@
+title = "ARK Jetson PAB V3"
+version = "1.0"
+date = "2026-12-09"
+rev = "3.0"
+kicker = "JETSON CARRIER"
+subtitle = "NVIDIA Jetson Orin Nano and NX carrier with a Pixhawk Autopilot Bus flight controller slot and 16 PWM outputs"
+doc_id = "ARK-DS-ARK-JETSON-PAB-V3"
+sources = "Compiled from the ARK PAB Jetson Carrier V3 Production schematic Rev 3.0 (9 Jul 2026), the Rev 3.0 production bill of materials and manufacturing documentation, component data sheets, the ARK Jetson PAB V3 store listing (weight, input and supply ratings), and ARK Electronics published documentation. Temperature ratings per component data sheets; the Jetson module rating is NVIDIA's."
+photo = "ark_jetson_pab_v3.jpg"
+intro = [
+  "The USA-built ARK Jetson PAB V3 carries an NVIDIA Jetson Orin Nano or Orin NX module and a Pixhawk Autopilot Bus flight controller module such as the ARKV6X, linked by USB, a serial port and an onboard 10/100 Ethernet switch. An IO co-processor brings the PWM outputs to 16, and three 5 V inputs power the board.",
+  "Flight controller I/O is on two 40-pin Molex Pico-Clasp connectors, wired with a custom harness or the ARK Primary and Secondary Avionics Breakout boards.",
+]
+features = [
+  "NVIDIA Jetson Orin Nano or Orin NX module, Super mode supported",
+  "Pixhawk Autopilot Bus slot: 100-pin and 50-pin Hirose DF40",
+  "IO co-processor: 16 PWM outputs, 8 FMU + 8 IO",
+  "Jetson to flight controller over USB, TELEM2 serial and Ethernet",
+  "10/100 Ethernet switch: Jetson, flight controller, JST-GH, Payload Bus",
+  "Two 40-pin Pico-Clasp avionics connectors, 30-pin Pixhawk Payload Bus",
+  "M.2 Key M 2242 NVMe, M.2 Key E 2230, two 4-lane CSI, Micro HDMI",
+  "USB-C (USB 3, dual role), two USB 2.0 on JST-GH, Jetson CAN",
+]
+glance = [
+  ["Compute", "Jetson Orin Nano / NX"],
+  ["Flight controller", "PAB module, e.g. ARKV6X"],
+  ["Ethernet", "10/100 switch"],
+  ["PWM outputs", "16 (8 FMU + 8 IO)"],
+  ["Input", "3 × 5 V, 4 A each"],
+  ["Operating temp", "−10 to +60 °C"],
+  ["Dimensions", "132 × 61 × 19 mm"],
+  ["Weight", "66 g"],
+  ["Hardware rev", "Rev 3.0"],
+]
+compliance = ["Designed and manufactured in the USA", "NDAA compliant", "Pixhawk Autopilot Bus (PAB) form factor"]
+resources = [
+  ["STORE", "arkelectron.com/product/ark-jetson-pab-v3/"],
+  ["", "arkelectron.com/product/ark-jetson-pab-v3-ndaa-bundle/"],
+  ["DOCS", "docs.arkelectron.com/products/flight-controller/jetson-pabs/ark-jetson-pab-carrier-v3"],
+  ["CAD", "github.com/ARK-Electronics/ark-hardware"],
+]
+
+[[specs]]
+group = "COMPUTE & FLIGHT CONTROLLER"
+rows = [
+  ["Compute module", "Jetson Orin Nano or Orin NX, Super mode"],
+  ["Flight controller", "Pixhawk Autopilot Bus module, e.g. ARKV6X"],
+  ["IO co-processor", "8 IO PWM outputs, SBUS in and out"],
+  ["Jetson to flight controller", "USB, serial to TELEM2, Ethernet"],
+  ["Ethernet switch", "10/100: Jetson, FC, JST-GH, Payload Bus"],
+]
+
+[[specs]]
+group = "ELECTRICAL"
+rows = [
+  ["Power inputs", "3 × 5 V, 4 A max each, ideal-diode ORed"],
+  ["Recommended supply", "5 V, 4 A min; Super mode needs 2–3 inputs"],
+  ["Avionics 5 V rails", "1.5 A each; on by default, FC can disable"],
+  ["PWM outputs", "3.3 V logic, 220 Ω series, signal only"],
+]
+
+[[specs]]
+group = "ENVIRONMENTAL & MECHANICAL"
+rows = [
+  ["Operating temperature", "−10 °C to +60 °C, carrier only"],
+  ["Storage temperature", "−10 °C to +60 °C, carrier only"],
+  ["Dimensions", "132.33 × 61.21 × 19.37 mm, without modules"],
+  ["Weight", "66 g without Jetson and flight controller"],
+]
+
+[[sections]]
+kind = "table"
+title = "POWER RAILS"
+head = ["RAIL", "LIMIT", "CONNECTORS"]
+rows = [
+  ["VBRICK1–3", "4 A each; ORed into VDD_5V_IN, disconnected above 5.84 V", "Power 1, Power 2, Power 3"],
+  ["VDD_5V_HIPOWER", "1.5 A overcurrent cutoff, latches off after repeated faults", "Primary Avionics 13, 15"],
+  ["VDD_5V_PERIPH", "1.5 A overcurrent cutoff, latches off after repeated faults; shared with the three CAN transceivers", "Primary Avionics 22, 40; Secondary Avionics 1, 13, 22, 40"],
+  ["VDD_5V_SBUS_RC", "250 mA fuse, shared", "Primary Avionics 1, Secondary Avionics 15"],
+  ["3V3_FMU", "Flight controller module's 3.3 V; 250 mA fuse on Primary Avionics 8", "Primary Avionics 8, FC Debug 1"],
+  ["USB VBUS", "1.5 A current limit each", "USB 1, USB 2, USB-C in host mode"],
+  ["HUB_USB3_VBUS", "1.0 A current limit", "Payload Bus 24"],
+  ["Fan 5 V", "500 mA fuse from VDD_5V_IN, shared by both headers", "Fan (J13, J27)"],
+  ["HDMI 5 V", "500 mA fuse", "Micro HDMI"],
+  ["Camera 3.3 V", "1 A hold, 2 A trip fuse each", "CAM0, CAM1"],
+  ["3V3", "12 A regulator, shared with the M.2 slots, cameras, USB hub and Ethernet switch", "UART2 1"],
+]
+note = "VDD_5V_HIPOWER and VDD_5V_PERIPH are protection switches. Each is on by default, with or without a flight controller fitted. The flight controller can turn either one off by driving its nEN line high, and it reads each switch's overcurrent flag. Payload Bus pins 28 and 29 carry the same enables. On an overload, a switch limits the current for 176 µs, turns off for 64 ms and retries (typical times). After 15 faults it stays off until its enable is toggled or power is cycled. The 2 A parts in series with Primary Avionics pins 1, 8, 13, 15, 22 and 40 and Secondary Avionics pin 15 are EMI filters, not fuses. The Jetson module, the flight controller module and every rail draw from VDD_5V_IN."
+
+[[sections]]
+kind = "table"
+title = "JETSON TO FLIGHT CONTROLLER"
+head = ["LINK", "JETSON", "FLIGHT CONTROLLER", "ROUTE"]
+rows = [
+  ["USB", "/dev/ttyACM0", "USB", "Onboard USB 2.0 hub"],
+  ["Serial", "/dev/ttyTHS1 (UART1)", "TELEM2 (UART5)", "Direct with RTS/CTS, 1.8 V to 3.3 V translator; tested to 3 Mbps"],
+  ["Ethernet", "enP8p1s0", "eth0", "Onboard 10/100 switch"],
+  ["Reset", "GPIO", "FMU_NRST", "Blocked while the flight controller is armed (nARMED)"],
+]
+note = "The Jetson drives the flight controller's VBUS_SENSE so its USB enumerates; the Jetson pinmux sets it at boot."
+
+[[sections]]
+kind = "table"
+title = "CAN BUSES"
+head = ["BUS", "CONTROLLER", "CONNECTOR"]
+rows = [
+  ["CAN1", "Flight controller", "Primary Avionics 35, 37"],
+  ["CAN2", "Flight controller", "Payload Bus 8, 9"],
+  ["JCAN", "Jetson", "Secondary Avionics 35, 37"],
+]
+note = "Each bus has a transceiver and a 120 Ω termination on the board. All three transceivers are powered from VDD_5V_PERIPH."
+
+[[sections]]
+kind = "table"
+title = "SERIAL PORT MAPPING"
+head = ["UART", "PORT", "CONNECTOR"]
+rows = [
+  ["FC USART1", "GPS1", "Primary Avionics 18, 20; I2C1 on 19, 21"],
+  ["FC UART7", "TELEM1, RTS/CTS", "Primary Avionics 9–12"],
+  ["FC USART2", "TELEM3", "Secondary Avionics 9, 11"],
+  ["FC UART8", "GPS2", "Secondary Avionics 18, 20; I2C2 on 19, 21"],
+  ["FC UART4", "UART4", "Payload Bus 2, 3; I2C3 on 5, 6"],
+  ["FC UART5", "TELEM2, RTS/CTS", "None, wired to Jetson UART1 (/dev/ttyTHS1)"],
+  ["FC USART3", "Debug console", "FC Debug 2, 3"],
+  ["FC USART6", "IO co-processor", "None, wired to the IO co-processor"],
+  ["Jetson UART2", "/dev/ttyTCU0, Linux console, 115200 8N1", "UART2 2, 3"],
+]
+
+[[sections]]
+kind = "notes"
+title = "NOTES"
+items = [
+  "Flight controller I/O needs a custom harness (mating plug Molex 5011894010) or the ARK Primary and Secondary Avionics Breakout boards; no JST-GH harness is included.",
+  "SBUS input (Primary Avionics 2) reaches the IO co-processor both directly and through an onboard inverter; SBUS output (Secondary Avionics 16) is driven through the inverter.",
+  "The three power inputs are ideal-diode ORed: identical ARK power modules share the load; of inputs at different voltages, the highest carries it. Jetson Super mode needs two or three power supplies, on separate inputs and of the same type so they share the load. Supply needs also depend on peripherals.",
+  "USB-C is dual role and is the Jetson's recovery port for flashing. The JST-GH USB ports and the Payload Bus USB are USB 2.0, through the onboard hub.",
+  "The board works as a Jetson carrier without a flight controller module. Included: three 6-pin Molex CLIK-Mate to Micro-Lock PLUS cables for ARK PAB power modules.",
+  "Temperature ratings are for the carrier. Jetson Orin NX and Orin Nano modules are rated −25 °C to +105 °C junction.",
+]
+
+[[sections]]
+kind = "pinouts"
+title = "DEBUG CONNECTORS"
+per_row = 3
+head = ["PIN", "SIGNAL", "VOLTAGE"]
+
+[[sections.connectors]]
+title = "FC DEBUG · 10-PIN JST-SH"
+rows = [
+  ["1", "3V3_FMU", "3.3 V"],
+  ["2", "USART3_TX_DEBUG", "3.3 V"],
+  ["3", "USART3_RX_DEBUG_EXT", "3.3 V"],
+  ["4", "FMU_SWDIO", "3.3 V"],
+  ["5", "FMU_SWCLK", "3.3 V"],
+  ["6", "SPI6_SCK_EXTERNAL1", "3.3 V"],
+  ["7", "NFC_GPIO", "3.3 V"],
+  ["8", "PD15", "3.3 V"],
+  ["9", "FMU_NRST", "3.3 V"],
+  ["10", "GND", "GND"],
+]
+
+[[sections.connectors]]
+title = "IO MCU DEBUG · 10-PIN JST-SH"
+rows = [
+  ["1", "3V3_IO_MCU", "3.3 V"],
+  ["2", "IO_USART1_TX_DEBUG", "3.3 V"],
+  ["3", "NC", "—"],
+  ["4", "IO_SWDIO", "3.3 V"],
+  ["5", "IO_SWCLK", "3.3 V"],
+  ["6", "IO_SWO", "3.3 V"],
+  ["7", "IO_SPARE_GPIO1", "3.3 V"],
+  ["8", "IO_SPARE_GPIO2", "3.3 V"],
+  ["9", "IO_nRST", "3.3 V"],
+  ["10", "GND", "GND"],
+]
+
+[[sections.connectors]]
+title = "UART2 JETSON DEBUG · 6-PIN JST-SH"
+rows = [
+  ["1", "3V3", "3.3 V"],
+  ["2", "UART2_TXD_3V3", "3.3 V"],
+  ["3", "UART2_RXD_3V3", "3.3 V"],
+  ["4", "NC", "—"],
+  ["5", "NC", "—"],
+  ["6", "GND", "GND"],
+]
+
+[[sections]]
+kind = "pinouts"
+title = "PRIMARY AVIONICS · 40-PIN MOLEX PICO-CLASP"
+new_page = true
+per_row = 2
+head = ["PIN", "SIGNAL", "VOLTAGE"]
+note = "Pin 6 is open drain: an N-channel MOSFET switched by the flight controller's TIM14_CH1 pulls it low, and a 24 V TVS clamps it. Pin 34 reads the servo rail through a 3:1 divider into the IO co-processor."
+
+[[sections.connectors]]
+title = "PINS 1–20"
+rows = [
+  ["1", "VDD_5V_SBUS_RC", "5 V"],
+  ["2", "IO_SBUS_INPUT_EXT", "3.3 V"],
+  ["3", "nSAFETY_SWITCH_IN_EXT", "3.3 V"],
+  ["4", "GND", "GND"],
+  ["5", "nSAFETY_SWITCH_LED_OUT_EXT", "3.3 V"],
+  ["6", "BUZZER (open drain)", "24 V"],
+  ["7", "GND", "GND"],
+  ["8", "3V3_FMU", "3.3 V"],
+  ["9", "UART7_TX_TELEM1_EXT", "3.3 V"],
+  ["10", "UART7_CTS_TELEM1_EXT", "3.3 V"],
+  ["11", "UART7_RX_TELEM1_EXT", "3.3 V"],
+  ["12", "UART7_RTS_TELEM1_EXT", "3.3 V"],
+  ["13", "VDD_5V_HIPOWER", "5 V"],
+  ["14", "GND", "GND"],
+  ["15", "VDD_5V_HIPOWER", "5 V"],
+  ["16", "GND", "GND"],
+  ["17", "GND", "GND"],
+  ["18", "USART1_TX_GPS1_EXT", "3.3 V"],
+  ["19", "I2C1_SCL_GPS1_EXT", "3.3 V"],
+  ["20", "USART1_RX_GPS1_EXT", "3.3 V"],
+]
+
+[[sections.connectors]]
+title = "PINS 21–40"
+rows = [
+  ["21", "I2C1_SDA_GPS1_EXT", "3.3 V"],
+  ["22", "VDD_5V_PERIPH", "5 V"],
+  ["23", "GND", "GND"],
+  ["24", "GND", "GND"],
+  ["25", "FMU_CH1_EXT", "3.3 V"],
+  ["26", "FMU_CH5_EXT", "3.3 V"],
+  ["27", "FMU_CH2_EXT", "3.3 V"],
+  ["28", "FMU_CH6_EXT", "3.3 V"],
+  ["29", "FMU_CH3_EXT", "3.3 V"],
+  ["30", "FMU_CH7_EXT", "3.3 V"],
+  ["31", "FMU_CH4_EXT", "3.3 V"],
+  ["32", "FMU_CH8_EXT", "3.3 V"],
+  ["33", "GND", "GND"],
+  ["34", "VDD_SERVO_SENSE", "0–9.9 V"],
+  ["35", "CAN1_P", "5 V"],
+  ["36", "GND", "GND"],
+  ["37", "CAN1_N", "5 V"],
+  ["38", "GND", "GND"],
+  ["39", "GND", "GND"],
+  ["40", "VDD_5V_PERIPH", "5 V"],
+]
+
+[[sections]]
+kind = "pinouts"
+title = "POWER AND FAN"
+per_row = 3
+head = ["PIN", "SIGNAL", "VOLTAGE"]
+note = "x is the input number: POWER 1 uses I2C1, shared with GPS1; POWER 2 uses I2C2 (nets I2C2_SCL_BASE_PWR_EXT and I2C2_SDA_BASE_PWR_EXT), shared with GPS2; POWER 3 uses I2C3, shared with the Payload Bus. The fan has two headers in parallel, J13 vertical (internal) and J27 right angle (external)."
+
+[[sections.connectors]]
+title = "POWER 1–3 · 6-PIN MICRO-LOCK PLUS"
+rows = [
+  ["1", "VBRICKx", "5 V"],
+  ["2", "VBRICKx", "5 V"],
+  ["3", "I2Cx_SCL_PWR_EXT", "3.3 V"],
+  ["4", "I2Cx_SDA_PWR_EXT", "3.3 V"],
+  ["5", "GND", "GND"],
+  ["6", "GND", "GND"],
+]
+
+[[sections.connectors]]
+title = "FAN · 4-PIN MOLEX PICOBLADE"
+rows = [
+  ["1", "GND", "GND"],
+  ["2", "VDD_5V_IN", "5 V"],
+  ["3", "FAN_TACH_CON", "5 V"],
+  ["4", "FAN_PWM_Q*", "5 V"],
+]
+
+[[sections]]
+kind = "pinouts"
+title = "SECONDARY AVIONICS · 40-PIN MOLEX PICO-CLASP"
+new_page = true
+per_row = 2
+head = ["PIN", "SIGNAL", "VOLTAGE"]
+note = "Pin 34 is not connected; an unfitted 0 Ω link (R286) would join it to VDD_SERVO_SENSE."
+
+[[sections.connectors]]
+title = "PINS 1–20"
+rows = [
+  ["1", "VDD_5V_PERIPH", "5 V"],
+  ["2", "SPI6_DRDY1_EXT", "3.3 V"],
+  ["3", "SPIX_nSYNC_EXT", "3.3 V"],
+  ["4", "GND", "GND"],
+  ["5", "SPI6_SCK_EXT", "3.3 V"],
+  ["6", "SPI6_MOSI_EXT", "3.3 V"],
+  ["7", "GND", "GND"],
+  ["8", "SPI6_nCS1_EXT", "3.3 V"],
+  ["9", "USART2_TX_TELEM3_EXT", "3.3 V"],
+  ["10", "SPI6_nRESET_EXT", "3.3 V"],
+  ["11", "USART2_RX_TELEM3_EXT", "3.3 V"],
+  ["12", "SPI6_MISO_EXT", "3.3 V"],
+  ["13", "VDD_5V_PERIPH", "5 V"],
+  ["14", "GND", "GND"],
+  ["15", "VDD_5V_SBUS_RC", "5 V"],
+  ["16", "IO_SBUS_OUTPUT_EXT", "3.3 V"],
+  ["17", "GND", "GND"],
+  ["18", "UART8_TX_GPS2_EXT", "3.3 V"],
+  ["19", "I2C2_SCL_BASE_GPS2_EXT", "3.3 V"],
+  ["20", "UART8_RX_GPS2_EXT", "3.3 V"],
+]
+
+[[sections.connectors]]
+title = "PINS 21–40"
+rows = [
+  ["21", "I2C2_SDA_BASE_GPS2_EXT", "3.3 V"],
+  ["22", "VDD_5V_PERIPH", "5 V"],
+  ["23", "GND", "GND"],
+  ["24", "GND", "GND"],
+  ["25", "IO_CH1_EXT", "3.3 V"],
+  ["26", "IO_CH5_EXT", "3.3 V"],
+  ["27", "IO_CH2_EXT", "3.3 V"],
+  ["28", "IO_CH6_EXT", "3.3 V"],
+  ["29", "IO_CH3_EXT", "3.3 V"],
+  ["30", "IO_CH7_EXT", "3.3 V"],
+  ["31", "IO_CH4_EXT", "3.3 V"],
+  ["32", "IO_CH8_EXT", "3.3 V"],
+  ["33", "GND", "GND"],
+  ["34", "NC", "—"],
+  ["35", "JCAN_P", "5 V"],
+  ["36", "GND", "GND"],
+  ["37", "JCAN_N", "5 V"],
+  ["38", "GND", "GND"],
+  ["39", "GND", "GND"],
+  ["40", "VDD_5V_PERIPH", "5 V"],
+]
+
+[[sections]]
+kind = "pinouts"
+title = "USB AND ETHERNET"
+per_row = 3
+head = ["PIN", "SIGNAL", "VOLTAGE"]
+
+[[sections.connectors]]
+title = "USB 1 · 4-PIN JST-GH"
+rows = [
+  ["1", "USBSS1_VBUS", "5 V"],
+  ["2", "HUB_USB1_N", "3.3 V"],
+  ["3", "HUB_USB1_P", "3.3 V"],
+  ["4", "GND", "GND"],
+]
+
+[[sections.connectors]]
+title = "USB 2 · 4-PIN JST-GH"
+rows = [
+  ["1", "USBSS2_VBUS", "5 V"],
+  ["2", "HUB_USB2_N", "3.3 V"],
+  ["3", "HUB_USB2_P", "3.3 V"],
+  ["4", "GND", "GND"],
+]
+
+[[sections.connectors]]
+title = "ETH · 4-PIN JST-GH"
+rows = [
+  ["1", "EXT_ETH_RX_N", "Diff."],
+  ["2", "EXT_ETH_RX_P", "Diff."],
+  ["3", "EXT_ETH_TX_N", "Diff."],
+  ["4", "EXT_ETH_TX_P", "Diff."],
+]
+
+[[sections]]
+kind = "pinouts"
+title = "PIXHAWK PAYLOAD BUS · 30-PIN 0.5 MM FFC"
+new_page = true
+per_row = 2
+head = ["PIN", "SIGNAL", "VOLTAGE"]
+note = "Pins 12 and 23 are Jetson GPIO12 and GPIO01 at 1.8 V, through 220 Ω with no level translator. FMU_CH7 and FMU_CH8 are also on Primary Avionics 30 and 32."
+
+[[sections.connectors]]
+title = "PINS 1–15"
+rows = [
+  ["1", "GND", "GND"],
+  ["2", "UART4_TX_EXT", "3.3 V"],
+  ["3", "UART4_RX_EXT", "3.3 V"],
+  ["4", "GND", "GND"],
+  ["5", "I2C3_SDA_EXT", "3.3 V"],
+  ["6", "I2C3_SCL_EXT", "3.3 V"],
+  ["7", "GND", "GND"],
+  ["8", "CAN2_P", "5 V"],
+  ["9", "CAN2_N", "5 V"],
+  ["10", "GND", "GND"],
+  ["11", "FMU_CH7_EXT", "3.3 V"],
+  ["12", "GPIO12_EXT", "1.8 V"],
+  ["13", "FMU_CH8_EXT", "3.3 V"],
+  ["14", "GND", "GND"],
+  ["15", "FMU_CAP_EXT", "3.3 V"],
+]
+
+[[sections.connectors]]
+title = "PINS 16–30"
+rows = [
+  ["16", "GND", "GND"],
+  ["17", "PYLD_ETH_TX_P", "Diff."],
+  ["18", "PYLD_ETH_TX_N", "Diff."],
+  ["19", "GND", "GND"],
+  ["20", "PYLD_ETH_RX_P", "Diff."],
+  ["21", "PYLD_ETH_RX_N", "Diff."],
+  ["22", "GND", "GND"],
+  ["23", "GPIO01", "1.8 V"],
+  ["24", "HUB_USB3_VBUS", "5 V"],
+  ["25", "HUB_USB3_N", "3.3 V"],
+  ["26", "HUB_USB3_P", "3.3 V"],
+  ["27", "GND", "GND"],
+  ["28", "VDD_5V_HIGHPOWER_nEN", "3.3 V"],
+  ["29", "VDD_5V_PERIPH_nEN", "3.3 V"],
+  ["30", "GND", "GND"],
+]
